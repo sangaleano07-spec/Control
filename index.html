@@ -44,7 +44,7 @@
 <button class="small secondary" onclick="showPage('settings')">Ajustes</button>
 </header>
 <nav class="tabs no-print" id="tabs">
-<button class="active" data-page="home">Resumen</button><button data-page="jobs">Trabajos</button><button data-page="income">Ingresos</button><button data-page="expenses">Gastos</button><button data-page="savings">Ahorro</button><button data-page="history">Historial</button><button data-page="reports">Informes</button><button data-page="advisor">Asesor</button><button data-page="percentage">Calculadora %</button>
+<button class="active" data-page="home">Resumen</button><button data-page="jobs">Trabajos</button><button data-page="income">Ingresos</button><button data-page="expenses">Gastos</button><button data-page="savings">Ahorro</button><button data-page="history">Historial</button><button data-page="reports">Informes</button><button data-page="advisor">Asesor</button><button data-page="percentage">Calculadora</button>
 </nav>
 
 <section id="home" class="page active">
@@ -147,24 +147,27 @@
 </section>
 
 <section id="percentage" class="page">
-<h2 class="section-title">Calculadora de porcentaje a descontar</h2>
+<h2 class="section-title">Calculadora de suma y resta</h2>
 <div class="panel">
-<h3>Calcular descuento</h3>
+<h3>Operaciones con montos</h3>
 <div class="formgrid">
 <div class="field">
-<label for="discountAmount">Monto (Gs.)</label>
-<input id="discountAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 150000">
+<label for="calcAmount1">Primer monto (Gs.)</label>
+<input id="calcAmount1" type="number" step="1" inputmode="decimal" placeholder="Ej. 150000">
 </div>
 <div class="field">
-<label for="discountPercent">Porcentaje a descontar (%)</label>
-<input id="discountPercent" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Ej. 15">
+<label for="calcAmount2">Segundo monto (Gs.)</label>
+<input id="calcAmount2" type="number" step="1" inputmode="decimal" placeholder="Ej. 50000">
 </div>
+</div>
+<div class="actions" style="margin-top:14px">
+<button type="button" onclick="calculateBasic('add')">Sumar (+)</button>
+<button type="button" class="secondary" onclick="calculateBasic('subtract')">Restar (−)</button>
 </div>
 <div class="grid" style="margin-top:14px">
-<div class="metric"><span>Descuento</span><strong id="discountValue" class="red">Gs. 0</strong></div>
-<div class="metric"><span>Monto final</span><strong id="discountFinal" class="green">Gs. 0</strong></div>
+<div class="metric"><span>Resultado</span><strong id="basicCalcResult" class="green">Gs. 0</strong></div>
 </div>
-<p class="notice" id="discountMessage" aria-live="polite">Ingresá el monto y el porcentaje para calcular automáticamente cuánto se descuenta y cuánto queda.</p>
+<p class="notice" id="basicCalcMessage" aria-live="polite">Ingresá los dos montos y elegí Sumar o Restar.</p>
 </div>
 </section>
 <footer class="bottomnote">MI CONTROL FINANCIERO · Datos almacenados localmente en tu dispositivo</footer>
@@ -248,24 +251,27 @@ $('logoPicker').addEventListener('change',e=>{let f=e.target.files[0];if(!f)retu
 async function restoreDefaultLogo(){try{let d=await openDB();d.transaction('files','readwrite').objectStore('files').delete('logo')}catch(e){}$('headerLogo').src='./logo.png';$('settingsLogo').src='./logo.png'}
 $('jobDate').value=$('incomeDate').value=$('expenseDate').value=$('closeDate').value=today();
 renderAll();loadLogo();
-function calculateDiscount(){
- const amount = Number($('discountAmount').value);
- const percent = Number($('discountPercent').value);
- const valid = $('discountAmount').value !== '' && $('discountPercent').value !== '' &&
-   Number.isFinite(amount) && Number.isFinite(percent) && amount >= 0 && percent >= 0 && percent <= 100;
- if(!valid){
-   $('discountValue').textContent='Gs. 0';
-   $('discountFinal').textContent='Gs. 0';
-   $('discountMessage').textContent='Ingresá un monto válido y un porcentaje entre 0 y 100.';
+function calculateBasic(operation){
+ const firstRaw = $('calcAmount1').value.trim();
+ const secondRaw = $('calcAmount2').value.trim();
+ if(firstRaw === '' || secondRaw === ''){
+   $('basicCalcResult').textContent='Gs. 0';
+   $('basicCalcMessage').textContent='Ingresá ambos montos para realizar la operación.';
    return;
  }
- const discount = amount * percent / 100;
- $('discountValue').textContent=money(discount);
- $('discountFinal').textContent=money(amount-discount);
- $('discountMessage').textContent=`Se descuenta el ${percent}% del monto ingresado.`;
+ const first = Number(firstRaw);
+ const second = Number(secondRaw);
+ if(!Number.isFinite(first) || !Number.isFinite(second)){
+   $('basicCalcResult').textContent='Gs. 0';
+   $('basicCalcMessage').textContent='Verificá que los dos montos sean números válidos.';
+   return;
+ }
+ const result = operation === 'add' ? first + second : first - second;
+ $('basicCalcResult').textContent=money(result);
+ $('basicCalcMessage').textContent=operation === 'add'
+   ? 'Resultado de la suma: primer monto + segundo monto.'
+   : 'Resultado de la resta: primer monto − segundo monto.';
 }
-$('discountAmount').addEventListener('input',calculateDiscount);
-$('discountPercent').addEventListener('input',calculateDiscount);
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>

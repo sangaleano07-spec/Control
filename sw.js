@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'mi-control-financiero-v5-porcentaje';
+const CACHE_NAME = 'mi-control-financiero-v6-suma-resta';
 const APP_FILES = ['./','./index.html','./manifest.json','./logo.png','./icon-192.png','./icon-512.png','./favicon-48.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
